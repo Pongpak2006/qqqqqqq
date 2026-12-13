@@ -253,11 +253,10 @@ body.play-bg::after {
   <div class="card w-full max-w-md p-6 text-center space-y-3">
     <h2 class="text-2xl font-extrabold">🎮 เข้าร่วมเกมสด</h2>
     <p id="join-cls" class="text-sm opacity-80"></p>
-    <label class="block text-sm font-semibold text-left">พิมพ์ชื่อหรือเลขที่ของหนู/ผม
-      <input id="live-name" class="w-full mt-1 rounded-2xl p-3 bg-white shadow-inner" />
-    </label>
-    <button id="live-join-btn" class="btn w-full">✅ เข้าร่วม</button>
+    <input id="live-name" placeholder="พิมพ์ชื่อหรือเลขที่" class="w-full rounded-2xl p-3 bg-white shadow-inner" />
+    <div id="live-pick" class="grid grid-cols-2 gap-2 max-h-[50vh] overflow-auto"></div>
     <p id="live-join-msg" class="text-sm opacity-80"></p>
+<button id="live-exit" class="btn btn-sec w-full">⬅ ออก</button>
   </div>
 </section>
 
@@ -278,7 +277,8 @@ body.play-bg::after {
         <button class="key" data-lk="7">7</button><button class="key" data-lk="8">8</button><button class="key" data-lk="9">9</button>
         <button class="key key-del" data-lk="back">⌫</button><button class="key" data-lk="0">0</button><button class="key key-ok" data-lk="ok">✔</button>
       </div>
-    </div>
+        </div>
+    <button id="live-exit2" class="btn btn-sec w-full">⬅ ออก</button>
   </div>
 </section>
   
@@ -424,7 +424,7 @@ body.play-bg::after {
       <button class="chip admin-tab" data-tab="students">👥 รายชื่อ</button>
       <button class="chip admin-tab" data-tab="dash">📊 ผลคะแนน</button>
       <button class="chip admin-tab" data-tab="rank">🏆 อันดับ</button>
-      <button class="chip admin-tab" data-tab="live">🎮 เปิดเกมสด</button>
+      <button id="btn-open-hostlive" class="chip">🎮 เปิดเกมสด</button>
       <button class="chip admin-tab" data-tab="menus">🍔 เมนู</button>
     </nav>
 
@@ -521,44 +521,7 @@ body.play-bg::after {
   <div id="podium" class="flex gap-3 justify-center items-end flex-wrap"></div>
   <ul id="rank-list" class="space-y-2"></ul>
 </div>
-    <div id="tab-live" class="card p-5 space-y-4 hidden">
-  <div class="flex flex-wrap gap-3 items-end">
-    <label class="text-sm font-semibold">ห้อง
-      <select id="live-class" class="block mt-1 rounded-2xl p-3 bg-white shadow-inner"></select>
-    </label>
-    <label class="text-sm font-semibold">ระดับ
-      <select id="live-level" class="block mt-1 rounded-2xl p-3 bg-white shadow-inner">
-        <option value="1">ระดับ 1</option><option value="2">ระดับ 2</option><option value="3">ระดับ 3</option>
-      </select>
-    </label>
-    <label class="text-sm font-semibold">เวลาต่อข้อ
-      <select id="live-time" class="block mt-1 rounded-2xl p-3 bg-white shadow-inner">
-        <option value="10">10 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option>
-      </select>
-    </label>
-    <button id="btn-live-create" class="btn">🎮 สร้างเกม</button>
-  </div>
 
-  <div id="live-panel" class="hidden grid md:grid-cols-2 gap-4">
-    <div class="rounded-3xl p-5 text-center text-white" style="background:linear-gradient(#1f4fa8,#0f2c6b)">
-      <div class="text-sm opacity-80">รหัสเข้าเกม</div>
-      <div id="lh-code" class="text-6xl font-extrabold tracking-widest"></div>
-      <div id="lh-qr" class="bg-white p-2 rounded-2xl inline-block my-3"></div>
-      <div id="lh-status" class="font-bold"></div>
-      <div id="lh-q" class="mt-3 text-left"></div>
-      <div id="lh-timer" class="text-3xl font-extrabold mt-2"></div>
-      <div class="flex flex-wrap gap-2 justify-center mt-4">
-        <button id="btn-live-main" class="btn">▶ เริ่มข้อแรก</button>
-        <button id="btn-live-stop" class="btn btn-sec">ปิดเกม</button>
-      </div>
-    </div>
-    <div class="card p-4">
-      <div class="font-bold mb-2">🏆 อันดับตอนนี้</div>
-      <ol id="lh-board" class="space-y-1"></ol>
-    </div>
-  </div>
-</div>
-    </div>
   </div>
 
   <!-- Modal ประวัติรายบุคคล -->
@@ -575,6 +538,55 @@ body.play-bg::after {
     </div>
   </div>
 </section>
+
+<section id="s-hostlive" class="screen hidden">
+  <div class="w-full max-w-6xl mx-auto space-y-3">
+    <div class="card p-3 flex flex-wrap gap-3 items-center justify-between" style="background:linear-gradient(#1f4fa8,#0f2c6b);color:#fff">
+      <div class="flex items-center gap-3">
+        <div>
+          <div class="text-xs opacity-80">รหัสเข้าเกม</div>
+          <div id="lh-code" class="text-4xl font-extrabold tracking-widest"></div>
+        </div>
+        <div id="lh-qr" class="bg-white p-1 rounded-xl cursor-pointer" title="แตะเพื่อขยาย"></div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-live-main" class="btn">▶ เริ่มข้อแรก</button>
+        <button id="btn-live-stop" class="btn btn-sec">ปิดเกม</button>
+      </div>
+    </div>
+
+    <div id="lh-setup" class="flex flex-wrap gap-3 items-end mb-4">
+  <select id="live-class" class="rounded-2xl p-3 bg-white shadow-inner"></select>
+  <select id="live-level" class="rounded-2xl p-3 bg-white shadow-inner">
+    <option value="1">ระดับ 1</option><option value="2">ระดับ 2</option><option value="3">ระดับ 3</option>
+  </select>
+  <select id="live-time" class="rounded-2xl p-3 bg-white shadow-inner">
+    <option value="10">10 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option>
+  </select>
+  <button id="btn-live-create" class="btn">🎮 สร้างเกม</button>
+</div>
+
+    <div id="lh-lobby" class="card p-5">
+      <div class="font-bold text-lg mb-3">👥 ผู้เล่นที่เข้าร่วม (<span id="lh-count">0</span>)</div>
+      <ul id="lh-players" class="grid grid-cols-2 md:grid-cols-4 gap-2"></ul>
+    </div>
+
+    <div id="lh-stage" class="hidden card p-5 text-center space-y-3">
+      <div id="lh-status" class="font-bold"></div>
+      <div id="lh-q"></div>
+      <div id="lh-timer" class="text-4xl font-extrabold"></div>
+    </div>
+
+    <div class="card p-4">
+      <div class="font-bold mb-2">🏆 อันดับตอนนี้</div>
+      <ol id="lh-board" class="space-y-1"></ol>
+    </div>
+  </div>
+</section>
+
+<div id="qr-zoom" class="hidden fixed inset-0 z-[85] bg-[rgba(15,44,107,.92)] flex items-center justify-center p-6 cursor-pointer">
+  <div id="qr-zoom-box" class="bg-white p-6 rounded-3xl"></div>
+</div>
 
 <!-- ============ กล่องยืนยัน / แจ้งเตือน ============ -->
 <div id="dlg" class="hidden fixed inset-0 z-[80] bg-[rgba(107,68,35,.45)] flex items-center justify-center p-4">
@@ -1387,7 +1399,7 @@ async function openAdmin() {
   setTab('classes');
 }
 
-const TABS = ['classes', 'students', 'dash', 'rank', 'menus', 'live'];
+const TABS = ['classes', 'students', 'dash', 'rank', 'menus'];
 function setTab(name) {
   $$('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   TABS.forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== name));
@@ -1405,6 +1417,7 @@ function fillClassSelects() {
   const opts = S.classes.map(c => `<option value="${c.id}">${esc(c.classroom_name)}</option>`).join('');
   ['#adm-class', '#dash-class', '#menu-class', '#rank-class', '#live-class'].forEach(id => $(id).innerHTML = opts);
 }
+  
 function renderAdmin() {
   renderClassList(); renderStudentRows(); renderMenus();
 }
@@ -1795,7 +1808,13 @@ function openLiveHost(code) {
   $('#lh-code').textContent = code;
   $('#lh-qr').innerHTML = '';
   new QRCode($('#lh-qr'), { text: `${location.origin}${location.pathname}?game=${code}`, width: 180, height: 180 });
-  $('#live-panel').classList.remove('hidden');
+  show('s-hostlive');
+  $('#lh-qr').onclick = () => {
+    $('#qr-zoom-box').innerHTML = '';
+    $('#qr-zoom-box').appendChild($('#lh-qr').cloneNode(true));
+    $('#qr-zoom-box').querySelector('canvas,img') && $('#qr-zoom-box').querySelector('canvas,img').style.cssText = 'width:min(80vw,70vh);height:auto';
+    $('#qr-zoom').classList.remove('hidden');
+  };
   liveHost.unsub.push(onSnapshot(liveRef(code), s => { liveHost.game = s.data(); renderLiveHost(); }));
   liveHost.unsub.push(onSnapshot(collection(db, 'LiveGames', code, 'players'), s => {
     liveHost.players = s.docs.map(d => d.data()); renderLiveHost(); }));
@@ -1839,6 +1858,12 @@ function checkLiveTimer() {
 
 function renderLiveHost() {
   const h = liveHost; if (!h || !h.game) return;
+    $('#lh-count').textContent = h.players.length;
+  $('#lh-players').innerHTML = h.players.map(p =>
+    `<li class="chip text-center">${esc(p.name)}</li>`).join('') || '<li class="opacity-70">รอนักเรียนสแกนคิวอาร์...</li>';
+  const inGame = h.game.status !== 'lobby';
+  $('#lh-lobby').classList.toggle('hidden', inGame);
+  $('#lh-stage').classList.toggle('hidden', !inGame);
   const g = h.game, q = g.questions[g.qIndex];
   const label = { lobby:'รอผู้เล่นเข้าร่วม', question:'กำลังตอบ', reveal:'เฉลยแล้ว', done:'จบเกม' }[g.status];
   $('#lh-status').textContent = `${label} · ผู้เล่น ${h.players.length} คน`;
@@ -1877,12 +1902,20 @@ function renderLiveBoard(h, g) {
   ).join('') || '<li class="opacity-70">ยังไม่มีผู้เล่น</li>');
 }
 
+$('#btn-open-hostlive').addEventListener('click', () => {
+  if (liveHost) return show('s-hostlive');
+  show('s-hostlive');
+  $('#lh-code').textContent = '—';
+});
+$('#qr-zoom').addEventListener('click', () => $('#qr-zoom').classList.add('hidden'));
+
 $('#btn-live-create').addEventListener('click', createLiveGame);
 $('#btn-live-main').addEventListener('click', liveMainAction);
 $('#btn-live-stop').addEventListener('click', async () => {
   if (liveHost) await liveEnd();
   stopLiveHost();
-  $('#live-panel').classList.add('hidden');
+  show('s-admin');
+  setTab('classes');
 });
 
 // ---------- ฝั่งนักเรียน (สแกนคิวอาร์ ใส่แค่ชื่อ) ----------
@@ -1894,30 +1927,40 @@ async function startLiveJoin(code) {
            qi: -1, answered: false, input: '', result: null, timer: null, unsub: [] };
   $('#join-cls').textContent = `ห้อง ${g.className} · ระดับ ${g.level}`;
   show('s-join');
+  renderLivePick();
 }
-
-$('#live-join-btn').addEventListener('click', async () => {
-  if (!LIVE) return;
+function renderLivePick() {
   const q = $('#live-name').value.trim().toLowerCase();
-  if (!q) return $('#live-join-msg').textContent = 'พิมพ์ชื่อหรือเลขที่ก่อนนะ';
-  const list = S.students.filter(s => s.classroom === LIVE.cid);
-  const hits = list.filter(s => s.name.toLowerCase().includes(q) || String(s.no) === q);
-  const me = list.find(s => String(s.no) === q || s.name.toLowerCase() === q) || (hits.length === 1 ? hits[0] : null);
-  if (!me) return $('#live-join-msg').textContent = 'ไม่พบชื่อนี้ในห้อง ลองพิมพ์ให้ตรงกับที่ครูบันทึกไว้';
+  const list = S.students.filter(s => s.classroom === LIVE.cid)
+    .filter(s => !q || s.name.toLowerCase().includes(q) || String(s.no) === q)
+    .sort((a, b) => a.no - b.no);
+  $('#live-pick').innerHTML = list.map(s =>
+    `<button type="button" class="chip text-left" data-live-pick="${s.id}">${s.no}. ${esc(s.name)}</button>`).join('')
+    || '<p class="opacity-70 col-span-2">ไม่พบชื่อ</p>';
+}
+$('#live-name').addEventListener('input', renderLivePick);
+$('#live-pick').addEventListener('click', e => {
+  const id = e.target.closest('[data-live-pick]')?.dataset.livePick;
+  if (id) joinLiveAs(id);
+});
+  
+async function joinLiveAs(sid) {
+  const me = S.students.find(x => x.id === sid);
   LIVE.sid = me.id; LIVE.name = me.name;
   const pref = doc(db, 'LiveGames', LIVE.code, 'players', me.id);
   const ex = await getDoc(pref);
   if (ex.exists()) LIVE.score = ex.data().score || 0;
   else await setDoc(pref, { sid: me.id, name: me.name, no: me.no, score: 0 });
   show('s-live');
-  LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
-});
+  if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
+  renderLiveStudent();
+}
 
 function showLive(view, text = '') {
   if (view !== 'play') clearInterval(LIVE?.timer);
   $('#live-play').classList.toggle('hidden', view !== 'play');
   $('#live-info').classList.toggle('hidden', view === 'play');
-  $('#live-info').textContent = text;
+  $('#live-info').innerHTML = esc(text).replace(/\n/g, '<br>');
 }
 
 function startLiveTimer() {
@@ -1925,7 +1968,7 @@ function startLiveTimer() {
   const tick = () => {
     const g = LIVE?.game; if (!g) return;
     const left = Math.max(0, Math.ceil((g.qStartedAt + g.limit * 1000 - Date.now()) / 1000));
-    $('#live-time').textContent = '⏱ ' + left;
+    $('#stu-live-time').textContent = '⏱ ' + left;
   };
   tick();
   LIVE.timer = setInterval(tick, 200);
@@ -1934,7 +1977,10 @@ function startLiveTimer() {
 function renderLiveStudent() {
   const L = LIVE, g = L?.game; if (!g) return;
   $('#live-me').textContent = `${L.name} · ⭐ ${fmt(L.score)}`;
-  if (g.status === 'lobby') return showLive('info', '⏳ รอครูกดเริ่มเกม...');
+    if (g.status === 'lobby') {
+    $('#live-me').textContent = `${L.name}`;
+    return showLive('info', '⏳ รอครูกดเริ่มเกม...\n\n' + RULES[g.level]);
+  }
   if (g.status === 'done') return showLive('info', `🏁 จบเกม! คุณได้ ${fmt(L.score)} คะแนน`);
   if (g.qIndex !== L.qi) { L.qi = g.qIndex; L.answered = false; L.input = ''; L.result = null; }
   const q = g.questions[g.qIndex];
@@ -1981,7 +2027,10 @@ async function liveSubmit() {
     { sid: L.sid, qi: g.qIndex, value: val, correct, ms, pts });
   await setDoc(doc(db, 'LiveGames', L.code, 'players', L.sid), { score: L.score }, { merge: true });
 }
-
+  
+$('#live-exit').addEventListener('click', () => location.href = location.pathname);
+$('#live-exit2').addEventListener('click', () => location.href = location.pathname);
+  
 startSnow();
 show('s-splash');
 
