@@ -1415,9 +1415,11 @@ $('#btn-rank-expand').addEventListener('click', () => {
 
 function fillClassSelects() {
   const opts = S.classes.map(c => `<option value="${c.id}">${esc(c.classroom_name)}</option>`).join('');
-  ['#adm-class', '#dash-class', '#menu-class', '#rank-class', '#live-class'].forEach(id => $(id).innerHTML = opts);
+  ['#adm-class', '#dash-class', '#menu-class', '#rank-class', '#live-class'].forEach(id => {
+    $(id).innerHTML = opts;
+  });
 }
-  
+
 function renderAdmin() {
   renderClassList(); renderStudentRows(); renderMenus();
 }
