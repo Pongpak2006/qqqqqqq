@@ -182,6 +182,16 @@ body.play-bg::after {
 .live-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .live-pad .key { min-height:56px; }
 #lh-board li { padding:4px 0; }
+
+#s-hostlive { align-items:stretch; justify-content:flex-start; padding:0; background:var(--cream); }
+#s-hostlive > div { max-width:none; width:100%; height:100%; padding:12px 16px; display:flex; flex-direction:column; gap:12px; }
+#s-hostlive .card { margin:0; }
+#lh-top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  background:linear-gradient(#1f4fa8,#0f2c6b); color:#fff; border-radius:26px; padding:16px 22px; }
+#lh-qr img, #lh-qr canvas { width:clamp(120px,22vh,220px) !important; height:auto !important; }
+#lh-players { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+#lh-board-full { flex:1; overflow:auto; }
+#lh-board-full li { font-size:clamp(18px,3vh,28px); padding:10px 16px; }
 </style>
 </head>
 <body>
@@ -540,46 +550,49 @@ body.play-bg::after {
 </section>
 
 <section id="s-hostlive" class="screen hidden">
-  <div class="w-full max-w-6xl mx-auto space-y-3">
-    <div class="card p-3 flex flex-wrap gap-3 items-center justify-between" style="background:linear-gradient(#1f4fa8,#0f2c6b);color:#fff">
-      <div class="flex items-center gap-3">
+  <div>
+    <div id="lh-top">
+      <div class="flex items-center gap-4">
         <div>
-          <div class="text-xs opacity-80">รหัสเข้าเกม</div>
-          <div id="lh-code" class="text-4xl font-extrabold tracking-widest"></div>
+          <div class="text-sm opacity-80">รหัสเข้าเกม</div>
+          <div id="lh-code" class="text-6xl font-extrabold tracking-widest"></div>
         </div>
-        <div id="lh-qr" class="bg-white p-1 rounded-xl cursor-pointer" title="แตะเพื่อขยาย"></div>
+        <div id="lh-qr" class="bg-white p-2 rounded-2xl cursor-pointer" title="แตะเพื่อขยาย"></div>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 items-center">
+        <div id="lh-status" class="font-bold mr-2"></div>
+        <div id="lh-timer" class="text-4xl font-extrabold mr-2"></div>
         <button id="btn-live-main" class="btn">▶ เริ่มข้อแรก</button>
         <button id="btn-live-stop" class="btn btn-sec">ปิดเกม</button>
       </div>
     </div>
 
-    <div id="lh-setup" class="flex flex-wrap gap-3 items-end mb-4">
-  <select id="live-class" class="rounded-2xl p-3 bg-white shadow-inner"></select>
-  <select id="live-level" class="rounded-2xl p-3 bg-white shadow-inner">
-    <option value="1">ระดับ 1</option><option value="2">ระดับ 2</option><option value="3">ระดับ 3</option>
-  </select>
-  <select id="live-time" class="rounded-2xl p-3 bg-white shadow-inner">
-    <option value="10">10 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option>
-  </select>
-  <button id="btn-live-create" class="btn">🎮 สร้างเกม</button>
-</div>
-
-    <div id="lh-lobby" class="card p-5">
-      <div class="font-bold text-lg mb-3">👥 ผู้เล่นที่เข้าร่วม (<span id="lh-count">0</span>)</div>
-      <ul id="lh-players" class="grid grid-cols-2 md:grid-cols-4 gap-2"></ul>
+    <div id="lh-setup" class="flex flex-wrap gap-3 items-end">
+      <select id="live-class" class="rounded-2xl p-3 bg-white shadow-inner"></select>
+      <select id="live-level" class="rounded-2xl p-3 bg-white shadow-inner">
+        <option value="1">ระดับ 1</option><option value="2">ระดับ 2</option><option value="3">ระดับ 3</option>
+      </select>
+      <select id="live-time" class="rounded-2xl p-3 bg-white shadow-inner">
+        <option value="10">10 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option>
+      </select>
+      <button id="btn-live-create" class="btn">🎮 สร้างเกม</button>
     </div>
 
-    <div id="lh-stage" class="hidden card p-5 text-center space-y-3">
-      <div id="lh-status" class="font-bold"></div>
+    <!-- ช่วงรอผู้เล่น -->
+    <div id="lh-lobby" class="card p-5 flex-1 flex flex-col">
+      <div class="font-bold text-2xl mb-3">👥 ผู้เล่นที่เข้าร่วม (<span id="lh-count">0</span>)</div>
+      <ul id="lh-players" class="flex-1 overflow-auto"></ul>
+    </div>
+
+    <!-- ช่วงเล่น -->
+    <div id="lh-stage" class="hidden card p-5 text-center space-y-2">
       <div id="lh-q"></div>
-      <div id="lh-timer" class="text-4xl font-extrabold"></div>
     </div>
 
-    <div class="card p-4">
-      <div class="font-bold mb-2">🏆 อันดับตอนนี้</div>
-      <ol id="lh-board" class="space-y-1"></ol>
+    <!-- อันดับเรียลไทม์ -->
+    <div id="lh-board-wrap" class="hidden card p-4 flex-1 flex flex-col">
+      <div class="font-bold text-2xl mb-2">🏆 อันดับตอนนี้</div>
+      <ol id="lh-board-full" class="space-y-1"></ol>
     </div>
   </div>
 </section>
@@ -1869,9 +1882,10 @@ function renderLiveHost() {
     $('#lh-count').textContent = h.players.length;
   $('#lh-players').innerHTML = h.players.map(p =>
     `<li class="chip text-center">${esc(p.name)}</li>`).join('') || '<li class="opacity-70">รอนักเรียนสแกนคิวอาร์...</li>';
-  const inGame = h.game.status !== 'lobby';
+    const inGame = h.game.status !== 'lobby';
   $('#lh-lobby').classList.toggle('hidden', inGame);
   $('#lh-stage').classList.toggle('hidden', !inGame);
+  $('#lh-board-wrap').classList.toggle('hidden', !inGame);
   const g = h.game, q = g.questions[g.qIndex];
   const label = { lobby:'รอผู้เล่นเข้าร่วม', question:'กำลังตอบ', reveal:'เฉลยแล้ว', done:'จบเกม' }[g.status];
   $('#lh-status').textContent = `${label} · ผู้เล่น ${h.players.length} คน`;
@@ -1905,7 +1919,7 @@ function renderLiveBoard(h, g) {
   const sorted = [...h.players].sort((a, b) => b.score - a.score || a.no - b.no);
   const head = g.status === 'done'
     ? `<li class="list-none font-extrabold">🏁 สรุปเกม ระดับ ${g.level} · ${esc(g.className)}</li>` : '';
-  $('#lh-board').innerHTML = head + (sorted.map((p, i) =>
+    $('#lh-board-full').innerHTML = head + (sorted.map((p, i) =>
     `<li class="${i < 3 ? 'font-extrabold' : ''}">${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${esc(p.name)} — ${fmt(p.score)}</li>`
   ).join('') || '<li class="opacity-70">ยังไม่มีผู้เล่น</li>');
 }
