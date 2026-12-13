@@ -192,6 +192,9 @@ body.play-bg::after {
 #lh-players { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
 #lh-board-full { flex:1; overflow:auto; }
 #lh-board-full li { font-size:clamp(18px,3vh,28px); padding:10px 16px; }
+
+#live-pick { grid-template-columns:1fr !important; }
+#live-pick .chip { white-space:normal; text-align:left; }
 </style>
 </head>
 <body>
@@ -1257,7 +1260,7 @@ function openHowto() {
   $('#howto-level').textContent = RULES[S.cls.level || 1];
   show('s-howto');
 }
-$('#btn-howto-go').addEventListener('click', () => startGame());
+$('#btn-howto-go').addEventListener('click', () => { if (LIVE?.game) return; startGame(); });
 $('#btn-howto-back').addEventListener('click', () => show('s-login'));
 $('#btn-start').addEventListener('click', async () => {
   if (starting) return;
@@ -1973,10 +1976,11 @@ async function joinLiveAs(sid) {
   const ex = await getDoc(pref);
   if (ex.exists()) LIVE.score = ex.data().score || 0;
   else await setDoc(pref, { sid: me.id, name: me.name, no: me.no, score: 0 });
-  show('s-live');
+    $('#howto-level').textContent = RULES[LIVE.level] || '';
+  show('s-howto');
+  $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม';
+  $('#btn-howto-go').disabled = true;
   if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
-  renderLiveStudent();
-}
 
 function showLive(view, text = '') {
   if (view !== 'play') clearInterval(LIVE?.timer);
@@ -1999,11 +2003,15 @@ function startLiveTimer() {
 function renderLiveStudent() {
   const L = LIVE, g = L?.game; if (!g) return;
   $('#live-me').textContent = `${L.name} · ⭐ ${fmt(L.score)}`;
-    if (g.status === 'lobby') {
-    $('#live-me').textContent = `${L.name}`;
-    return showLive('info', '⏳ รอครูกดเริ่มเกม...\n\n' + RULES[g.level]);
+      if (g.status === 'lobby') {
+    $('#howto-level').textContent = RULES[g.level] + '\n\n👋 ' + L.name;
+    show('s-howto');
+    $('#btn-howto-go').disabled = true;
+    $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม...';
+    return;
   }
   if (g.status === 'done') return showLive('info', `🏁 จบเกม! คุณได้ ${fmt(L.score)} คะแนน`);
+  if (!L.started) { L.started = true; show('s-live'); }
   if (g.qIndex !== L.qi) { L.qi = g.qIndex; L.answered = false; L.input = ''; L.result = null; }
   const q = g.questions[g.qIndex];
   if (g.status === 'reveal') {
