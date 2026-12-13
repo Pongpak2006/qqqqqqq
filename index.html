@@ -1814,7 +1814,13 @@ function openLiveHost(code) {
   $('#lh-qr').onclick = () => {
     $('#qr-zoom-box').innerHTML = '';
     $('#qr-zoom-box').appendChild($('#lh-qr').cloneNode(true));
-    $('#qr-zoom-box').querySelector('canvas,img') && $('#qr-zoom-box').querySelector('canvas,img').style.cssText = 'width:min(80vw,70vh);height:auto';
+      $('#lh-qr').onclick = () => {
+    const img = $('#lh-qr img');
+    $('#qr-zoom-box').innerHTML = img
+      ? `<img src="${img.src}" style="width:min(80vw,70vh);height:auto">`
+      : '';
+    $('#qr-zoom').classList.remove('hidden');
+  };
     $('#qr-zoom').classList.remove('hidden');
   };
   liveHost.unsub.push(onSnapshot(liveRef(code), s => { liveHost.game = s.data(); renderLiveHost(); }));
