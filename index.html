@@ -1984,14 +1984,19 @@ async function joinLiveAs(sid) {
   $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม';
   $('#btn-howto-go').disabled = true;
   if (!LIVE.unsub) LIVE.unsub = [];
-  if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
+  if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => {
+    if (!s.exists()) return;
+    LIVE.game = s.data();
+    renderLiveStudent();
+  }));
 }
 
 async function runCountdown(waitUntil) {
   const el = $('#countdown'), num = $('#countdown-num');
   el.classList.remove('hidden');
   num.textContent = '…';
-  const wait = Math.max(0, (waitUntil || Date.now()) - Date.now());
+  const target = waitUntil && waitUntil > Date.now() - 60000 ? waitUntil : Date.now();
+  const wait = Math.max(0, target - Date.now());
   await sleep(wait);
   for (const n of [3, 2, 1]) {
     num.textContent = n;
@@ -2132,12 +2137,14 @@ function renderLiveStudent() {
     }
     return;
   }
-  if (!L.started) {
+    if (!L.started) {
     if (g.status !== 'question') return;
     L.started = true;
+    L.phase = 'countdown';
     runCountdown(g.countdownAt).then(beginQuestion);
     return;
   }
+  if (L.phase === 'countdown') return;
   if (g.status === 'done' && L.phase !== 'done' && L.phase !== 'ranked') finishGame();
 }
 
