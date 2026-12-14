@@ -2087,14 +2087,20 @@ function renderLiveStudent() {
     $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม...';
     return;
   }
-  if (g.status === 'done') {
+    if (g.status === 'done') {
     clearInterval(L.timer);
+    $('#g-clock').classList.add('hidden');
     show('s-game');
-    $('#prompt').textContent = `🏁 จบเกม! คุณได้ ${fmt(L.score)} คะแนน`;
+    $('#order').innerHTML = '';
+    $('#bill-area').classList.add('hidden');
+    $('#display').textContent = '—';
+    $('#cust-face').textContent = '🏁';
+    $('#cust-name').textContent = L.name;
+    $('#prompt').textContent = `จบเกม! คุณได้ ${fmt(L.score)} คะแนน`;
     return;
   }
-  if (!L.started && g.status === 'question') {
-    L.started = true;
+    if (g.status === 'question' && g.qIndex !== L.countedQ) {
+    L.countedQ = g.qIndex;
     L.pendingStart = true;
     runCountdown(g.countdownAt).then(() => { L.pendingStart = false; renderLiveStudent(); });
     return;
