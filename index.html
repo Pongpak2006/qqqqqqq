@@ -1219,7 +1219,14 @@ function showFeedback(ok, title, body) {
 $('#fb-next').addEventListener('click', () => {
   $('#feedback').classList.add('hidden');
   if (LIVE?.phase === 'done') { LIVE.phase = 'ranked'; return showLiveRank(); }
-  if (LIVE?.phase === 'ranked') { location.href = location.pathname; return; }
+    if (LIVE?.phase === 'ranked') {
+    LIVE.unsub?.forEach(f => f());
+    LIVE = null;
+    $('#fb-card').classList.remove('max-w-2xl');
+    $('#feedback').classList.add('hidden');
+    show('s-login');
+    return;
+  }
   if (S.timeUp) return endGame();
   S.idx++;
   S.idx >= S.total ? endGame() : nextRound();
@@ -2118,10 +2125,11 @@ async function showLiveRank() {
   const snap = await getDocs(collection(db, 'LiveGames', L.code, 'players'));
   const rows = snap.docs.map(d => d.data()).sort((a, b) => b.score - a.score || a.no - b.no);
   const rank = rows.findIndex(r => r.sid === L.sid) + 1;
+  $('#fb-card').classList.add('max-w-2xl');
   $('#fb-icon').textContent = '🏆';
-  $('#fb-title').textContent = 'อันดับตอนนี้';
-  $('#fb-body').innerHTML = `<ol class="text-left space-y-1 list-decimal list-inside">${
-    rows.slice(0, 10).map(r => `<li class="${r.sid === L.sid ? 'font-extrabold' : ''}">${esc(r.name)} — ${fmt(r.score)}</li>`).join('')
+  $('#fb-title').textContent = 'อันดับทั้งห้อง';
+  $('#fb-body').innerHTML = `<ol class="text-left space-y-1 list-decimal list-inside max-h-[50vh] overflow-auto">${
+    rows.map(r => `<li class="${r.sid === L.sid ? 'font-extrabold' : ''}">${esc(r.name)} — ${fmt(r.score)}</li>`).join('')
   }</ol><p class="mt-2">คุณอยู่อันดับ ${rank}</p>`;
   $('#fb-next').textContent = '👋 กลับหน้าแรก';
   $('#feedback').classList.remove('hidden');
