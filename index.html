@@ -690,7 +690,7 @@ const firebaseConfig = {
   messagingSenderId: "1052220137696",
   appId: "1:1052220137696:web:71402d24814b0a622ff085"
 };
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4a3oGnu-RePus5-4hms9WyjzUe1VkumujIrfth49srivuI2QLRzwUw8i916HDM9cx/exec";   // ว่างไว้ได้
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4a3oGnu-RePus5-4hms9WyjzUe1VkumujIrfth49srivuI2QLRzwUw8i916HDM9cx/exec";
 const APPS_SCRIPT_SECRET = "tc-9xK2-mP7q-2026";
 // ==================================================================
 
@@ -726,19 +726,17 @@ const show = id => {
   $('#help-login').classList.toggle('hidden', id !== 's-login');
   $('#help-admin').classList.toggle('hidden', id !== 's-admin');
   if (!withHelp) $('#help-panel').classList.add('hidden');
-  document.body.classList.toggle('play-bg', ['s-login','s-game','s-howto','s-teacher','s-credit','s-join','s-live'].includes(id));
+  document.body.classList.toggle('play-bg', ['s-login','s-game','s-howto','s-teacher','s-credit','s-join'].includes(id));
   document.body.classList.toggle('xmas-admin', id === 's-admin');
 };
-
-  // ปรับความสูงจริงของหน้าจอทุกครั้งที่หมุน (แก้ปัญหาไอแพด Safari/Chrome คำนวณค้าง)
 function fixViewport() {
   document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
 }
 fixViewport();
 window.addEventListener('resize', fixViewport);
 window.addEventListener('orientationchange', () => setTimeout(fixViewport, 300));
-  
-// ---------- กล่องยืนยันในแอป (แทน confirm / prompt / alert) ----------
+
+// ---------- กล่องยืนยันในแอป ----------
 function dialog(o) {
   return new Promise(resolve => {
     $('#dlg-title').textContent = o.title || '';
@@ -777,7 +775,7 @@ if (!isDemo) {
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
   auth = getAuth(app);
-  auth.languageCode = 'th';   // ให้ข้อความระบบของ Firebase Auth เป็นภาษาไทย
+  auth.languageCode = 'th';
 }
 const DEMO = {
   Classrooms: [
@@ -843,8 +841,6 @@ const SFX = {
   cash:  () => { tone(1200, 0.08, 'square', 0.08); tone(1600, 0.12, 'square', 0.08, 0.08); },
   win:   () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.2, i * 0.12))
 };
-
-// เพลงประกอบหน้าโลโก้และหน้าเข้าเล่น (หยุดเมื่อเริ่มร้าน)
 const MELODY = [659,659,659,0, 659,659,659,0, 659,784,523,587,659,0,0,0,
                 698,698,698,698, 698,659,659,659, 659,587,587,659, 587,784,0,0];
 const BASS = [131,131,165,165,147,147,196,196];
@@ -1000,7 +996,7 @@ $('#btn-code').addEventListener('click', async () => {
   $('#inp-stu-search').value = '';
   renderStudentPick();
 });
-  
+
 function renderStudentPick() {
   if (!S.cls) {
     S.stu = null;
@@ -1012,8 +1008,8 @@ function renderStudentPick() {
   const list = S.students.filter(s => s.classroom === S.cls.id)
     .filter(s => !q || s.name.toLowerCase().includes(q) || String(s.no) === q)
     .sort((a, b) => a.no - b.no);
-  const exact = list.find(s => String(s.no) === q);          // พิมพ์เลขที่ตรงเป๊ะ
-  const auto = exact || (list.length === 1 ? list[0] : null); // เหลือคนเดียว
+  const exact = list.find(s => String(s.no) === q);
+  const auto = exact || (list.length === 1 ? list[0] : null);
   S.stu = auto || null;
   $('#stu-selected').textContent = S.stu ? `✅ เลือกแล้ว: ${S.stu.no}. ${S.stu.name}` : '';
   $('#stu-pick').innerHTML = S.stu ? '' :
@@ -1026,7 +1022,7 @@ $('#stu-pick').addEventListener('click', e => {
   const id = e.target.closest('[data-pick]')?.dataset.pick;
   if (!id) return;
   const s = S.students.find(x => x.id === id);
-  $('#inp-stu-search').value = String(s.no);   // ใส่เลขที่ แล้วให้ระบบเลือกให้
+  $('#inp-stu-search').value = String(s.no);
   renderStudentPick();
 });
 
@@ -1047,7 +1043,7 @@ function makeRound(lv, cls = S.cls) {
   return { items, total, bill, change: bill ? bill - total : 0, cust: pick(CUSTOMERS) };
 }
 
-// ---------- เกม ----------
+// ---------- เกมปกติ ----------
 async function startGame() {
   audio(); stopMusic();
   S.level = S.cls.level || 1;
@@ -1086,7 +1082,7 @@ function timeUp() {
 const dishIcon = m => m.img
   ? `<img src="${esc(m.img)}" alt="" class="dish-img" onerror="this.outerHTML='<span class=dish-emoji>${m.emoji}</span>'">`
   : `<span class="dish-emoji">${m.emoji}</span>`;
-  
+
 function nextRound() {
   S.round = S.rounds[S.idx];
   S.stage = 'total'; S.input = ''; S.locked = false;
@@ -1222,6 +1218,8 @@ function showFeedback(ok, title, body) {
 }
 $('#fb-next').addEventListener('click', () => {
   $('#feedback').classList.add('hidden');
+  if (LIVE?.phase === 'done') { LIVE.phase = 'ranked'; return showLiveRank(); }
+  if (LIVE?.phase === 'ranked') { location.href = location.pathname; return; }
   if (S.timeUp) return endGame();
   S.idx++;
   S.idx >= S.total ? endGame() : nextRound();
@@ -1321,12 +1319,11 @@ function toggleSound() {
 $('#btn-sound-login').addEventListener('click', toggleSound);
 $('#btn-sound-game').addEventListener('click', toggleSound);
 
-// ---------- คู่มือ (ปุ่มลอยซ่อนได้) ----------
 $('#help-fab').addEventListener('click', () => $('#help-panel').classList.toggle('hidden'));
 $('#help-close').addEventListener('click', () => $('#help-panel').classList.add('hidden'));
 
 // ==================================================================
-// 🧑‍🏫 ครู: หน้าเข้าสู่ระบบแยกต่างหาก
+// 🧑‍🏫 ครู: เข้าสู่ระบบ
 // ==================================================================
 function refreshTeacher(u) {
   S.me = u;
@@ -1340,7 +1337,7 @@ else { S.isAdmin = true; $('#btn-teacher-splash').textContent = '🧑‍🏫 (�
 
 $('#btn-teacher-splash').addEventListener('click', () => {
   audio();
-  if (S.isAdmin) return openAdmin();   // ล็อกอินอยู่แล้ว เข้าแดชบอร์ดเลย
+  if (S.isAdmin) return openAdmin();
   show('s-teacher');
   setAuthMode('login');
 });
@@ -1381,7 +1378,7 @@ $('#btn-auth-submit').addEventListener('click', async () => {
         return amsg('ยังไม่ได้ยืนยันอีเมล ระบบส่งลิงก์ยืนยันใหม่ให้แล้ว');
       }
       refreshTeacher(cred.user);
-      await openAdmin();          // ล็อกอินสำเร็จ เข้าแดชบอร์ดทันที
+      await openAdmin();
     }
   } catch (e) { amsg(errText(e.code)); }
 });
@@ -1464,12 +1461,8 @@ function fillClassSelects() {
     $(id).innerHTML = opts;
   });
 }
+function renderAdmin() { renderClassList(); renderStudentRows(); renderMenus(); }
 
-function renderAdmin() {
-  renderClassList(); renderStudentRows(); renderMenus();
-}
-
-// ---------- ห้องเรียน ----------
 function renderClassList() {
   $('#class-list').innerHTML = S.classes.map(c => {
     const n = S.students.filter(s => s.classroom === c.id).length;
@@ -1544,7 +1537,6 @@ $('#btn-add-class').addEventListener('click', async () => {
   await loadAll(); fillClassSelects(); renderAdmin();
 });
 
-// ---------- รายชื่อ ----------
 function renderStudentRows() {
   const cid = $('#adm-class').value;
   const list = S.students.filter(s => s.classroom === cid).sort((a, b) => a.no - b.no);
@@ -1738,7 +1730,7 @@ $('#btn-export').addEventListener('click', () => {
   XLSX.writeFile(wb, `คะแนน_${cls}.xlsx`);
 });
 
-// ---------- อันดับ (ขยายเต็มหน้าจอ) ----------
+// ---------- อันดับ ----------
 async function renderRank() {
   const cid = $('#rank-class').value; if (!cid) return;
   const scores = await fetchScores(cid);
@@ -1773,7 +1765,6 @@ async function renderRank() {
 }
 $('#rank-class').addEventListener('change', renderRank);
 
-// ---------- เมนู (แยกตามห้อง) ----------
 function renderMenus() {
   const cid = $('#menu-class').value;
   $('#menu-list').innerHTML = S.menus.filter(m => m.classroom === cid).map(m => `
@@ -1818,10 +1809,10 @@ $('#btn-credit').addEventListener('click', () => show('s-credit'));
 $('#c-back').addEventListener('click', () => show('s-splash'));
 
 // ==================================================================
-// 🎮 เปิดเกมสด: ครูเป็นเจ้าภาพ ทั้งห้องตอบพร้อมกัน
+// 🎮 เปิดเกมสด: ฝั่งครู
 // ==================================================================
-let liveHost = null;   // ฝั่งครู
-let LIVE = null;       // ฝั่งนักเรียน
+let liveHost = null;
+let LIVE = null;
 const newLiveCode = () => String(rand(100000, 999999));
 const liveRef = code => doc(db, 'LiveGames', code);
 
@@ -1836,7 +1827,6 @@ function liveQuestion(cls, lv) {
   };
 }
 
-// ---------- ฝั่งครู ----------
 async function createLiveGame() {
   if (!db) return notice('ต้องเชื่อม Firebase ก่อน');
   const cls = getC($('#live-class').value);
@@ -1856,12 +1846,12 @@ async function createLiveGame() {
 
 function openLiveHost(code) {
   stopLiveHost();
-  liveHost = { code, game: null, players: [], answers: [], unsub: [], timer: null, busy: false, lastStatus: '' };
+  liveHost = { code, game: null, players: [], answers: [], unsub: [], lastStatus: '' };
   $('#lh-code').textContent = code;
   $('#lh-qr').innerHTML = '';
   new QRCode($('#lh-qr'), { text: `${location.origin}${location.pathname}?game=${code}`, width: 180, height: 180 });
   show('s-hostlive');
-    $('#lh-qr').onclick = () => {
+  $('#lh-qr').onclick = () => {
     const img = $('#lh-qr img');
     $('#qr-zoom-box').innerHTML = img
       ? `<img src="${img.src}" style="width:min(80vw,70vh);height:auto">`
@@ -1873,88 +1863,69 @@ function openLiveHost(code) {
     liveHost.players = s.docs.map(d => d.data()); renderLiveHost(); }));
   liveHost.unsub.push(onSnapshot(collection(db, 'LiveGames', code, 'answers'), s => {
     liveHost.answers = s.docs.map(d => d.data()); renderLiveHost(); }));
-  liveHost.timer = setInterval(checkLiveTimer, 250);
 }
 function stopLiveHost() {
   if (!liveHost) return;
   liveHost.unsub.forEach(f => f());
-  clearInterval(liveHost.timer);
   liveHost = null;
 }
-async function liveNext() {
-  const startAt = Date.now() + 8000;   // 5 วิรอ + 3 วินับถอยหลัง
+async function liveStartGame() {
   await setDoc(liveRef(liveHost.code),
-    { status: 'question', qIndex: liveHost.game.qIndex + 1, qStartedAt: startAt, countdownAt: Date.now() + 5000 }, { merge: true });
+    { status: 'question', countdownAt: Date.now() + 5000 }, { merge: true });
 }
-async function liveReveal() { await setDoc(liveRef(liveHost.code), { status: 'reveal' }, { merge: true }); }
-async function liveEnd()    { await setDoc(liveRef(liveHost.code), { status: 'done' }, { merge: true }); }
+async function liveEnd() { await setDoc(liveRef(liveHost.code), { status: 'done' }, { merge: true }); }
 
 function liveMainAction() {
   const g = liveHost?.game; if (!g) return;
   audio();
-  if (g.status === 'question') return liveReveal();
-  if (g.qIndex + 1 >= g.questions.length) return liveEnd();
-  return liveNext();
-}
-
-function checkLiveTimer() {
-  const h = liveHost, g = h?.game; if (!g) return;
-  if (g.status !== 'question') { $('#lh-timer').textContent = ''; return; }
-  const left = Math.max(0, Math.ceil((g.qStartedAt + g.limit * 1000 - Date.now()) / 1000));
-  $('#lh-timer').textContent = '⏱ ' + left;
-  const answered = h.answers.filter(a => a.qi === g.qIndex).length;
-  const allDone = h.players.length > 0 && answered >= h.players.length;
-  if ((left <= 0 || allDone) && !h.busy) {
-    h.busy = true;
-    liveReveal().finally(() => { if (liveHost) liveHost.busy = false; });
-  }
+  if (g.status === 'lobby') return liveStartGame();
+  return liveEnd();
 }
 
 function renderLiveHost() {
   const h = liveHost; if (!h || !h.game) return;
-    $('#lh-count').textContent = h.players.length;
+  $('#lh-count').textContent = h.players.length;
   $('#lh-players').innerHTML = h.players.map(p =>
     `<li class="chip text-center">${esc(p.name)}</li>`).join('') || '<li class="opacity-70">รอนักเรียนสแกนคิวอาร์...</li>';
-    const inGame = h.game.status !== 'lobby';
-  $('#lh-lobby').classList.toggle('hidden', inGame);
-  $('#lh-stage').classList.toggle('hidden', !inGame);
-  $('#lh-board-wrap').classList.toggle('hidden', !inGame);
-  const g = h.game, q = g.questions[g.qIndex];
-  const label = { lobby:'รอผู้เล่นเข้าร่วม', question:'กำลังตอบ', reveal:'เฉลยแล้ว', done:'จบเกม' }[g.status];
+  const g = h.game;
+  const label = { lobby:'รอผู้เล่นเข้าร่วม', question:'กำลังเล่น', done:'จบเกม' }[g.status];
   $('#lh-status').textContent = `${label} · ผู้เล่น ${h.players.length} คน`;
   const btn = $('#btn-live-main');
   btn.classList.toggle('hidden', g.status === 'done');
-  btn.textContent = g.status === 'lobby' ? '▶ เริ่มข้อแรก'
-    : g.status === 'question' ? '⏹ เฉลยเดี๋ยวนี้'
-    : (g.qIndex + 1 >= g.questions.length ? '🏁 จบเกม' : '▶ ข้อถัดไป');
-
-  if (q && g.status !== 'lobby') {
-    const cnt = h.answers.filter(a => a.qi === g.qIndex).length;
-    $('#lh-q').innerHTML = `
-      <div class="text-sm opacity-80">ข้อ ${g.qIndex + 1}/${g.questions.length} · ตอบแล้ว ${cnt}/${h.players.length}</div>
-      <div class="flex flex-wrap gap-2 my-2">${q.items.map(i => `<span class="chip">${esc(i.emoji)} ${esc(i.name)} ${i.price} ฿</span>`).join('')}</div>
-      <div class="font-bold">${q.mode === 'change' ? `ลูกค้าจ่าย ${q.bill} ฿ · ทอนเท่าไร?` : 'ยอดรวมเท่าไร?'}</div>
-      ${g.status === 'reveal' ? `<div class="text-2xl font-extrabold mt-2">เฉลย: ${q.answer} ฿</div>` : ''}`;
-  } else {
-    $('#lh-q').innerHTML = '<div class="opacity-80">ให้นักเรียนสแกนคิวอาร์ แล้วกด "เริ่มข้อแรก"</div>';
-  }
-
-  if (h.lastStatus !== g.status) {       // เสียงมีเฉพาะหน้าครู
-    if (g.status === 'question') SFX.press();
-    if (g.status === 'reveal') SFX.ok();
-    if (g.status === 'done') SFX.win();
-    h.lastStatus = g.status;
+  btn.textContent = g.status === 'lobby' ? '▶ เริ่มเกม' : '🏁 จบเกม';
+  $('#lh-lobby').classList.toggle('hidden', g.status !== 'lobby');
+  $('#lh-stage').classList.toggle('hidden', g.status === 'lobby');
+  $('#lh-board-wrap').classList.toggle('hidden', g.status === 'lobby');
+  if (g.status !== 'lobby') {
+    const done = h.players.filter(p => p.done).length;
+    $('#lh-q').innerHTML = `<div class="text-2xl font-extrabold">จบแล้ว ${done}/${h.players.length} คน</div>
+      <div class="text-sm opacity-80 mt-1">ระดับ ${g.level} · ${g.limit} วินาทีต่อข้อ</div>`;
   }
   renderLiveBoard(h, g);
 }
 
 function renderLiveBoard(h, g) {
+  const total = g.questions.length;
   const sorted = [...h.players].sort((a, b) => b.score - a.score || a.no - b.no);
   const head = g.status === 'done'
     ? `<li class="list-none font-extrabold">🏁 สรุปเกม ระดับ ${g.level} · ${esc(g.className)}</li>` : '';
-    $('#lh-board-full').innerHTML = head + (sorted.map((p, i) =>
-    `<li class="${i < 3 ? 'font-extrabold' : ''}">${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${esc(p.name)} — ${fmt(p.score)}</li>`
-  ).join('') || '<li class="opacity-70">ยังไม่มีผู้เล่น</li>');
+  $('#lh-board-full').innerHTML = head + (sorted.map((p, i) => {
+    const ok = p.correct || 0, ng = Math.max(0, (p.qi || 0) - ok);
+    const okPct = total ? ok / total * 100 : 0;
+    const ngPct = total ? ng / total * 100 : 0;
+    return `<li class="race-row ${i < 3 ? 'race-top' : ''}" style="display:grid;grid-template-columns:36px minmax(90px,160px) 90px 1fr 90px;gap:10px;align-items:center">
+      <span class="race-no">${i + 1}</span>
+      <span class="race-name">${esc(p.name)}</span>
+      <span class="race-score">${fmt(p.score)}</span>
+      <div class="race-track">
+        <div class="race-fill" style="width:100%;background:transparent;display:flex">
+          <span class="race-ok" style="width:${okPct}%"></span>
+          <span class="race-ng" style="width:${ngPct}%"></span>
+        </div>
+      </div>
+      <span class="race-acc">✔${ok} ✖${ng}</span>
+    </li>`;
+  }).join('') || '<li class="opacity-70">ยังไม่มีผู้เล่น</li>');
 }
 
 $('#btn-open-hostlive').addEventListener('click', () => {
@@ -1963,7 +1934,6 @@ $('#btn-open-hostlive').addEventListener('click', () => {
   $('#lh-code').textContent = '—';
 });
 $('#qr-zoom').addEventListener('click', () => $('#qr-zoom').classList.add('hidden'));
-
 $('#btn-live-create').addEventListener('click', createLiveGame);
 $('#btn-live-main').addEventListener('click', liveMainAction);
 $('#btn-live-stop').addEventListener('click', async () => {
@@ -1973,13 +1943,16 @@ $('#btn-live-stop').addEventListener('click', async () => {
   setTab('classes');
 });
 
-// ---------- ฝั่งนักเรียน (สแกนคิวอาร์ ใส่แค่ชื่อ) ----------
+// ==================================================================
+// 🎮 เปิดเกมสด: ฝั่งนักเรียน
+// ==================================================================
 async function startLiveJoin(code) {
   const snap = await getDoc(liveRef(code));
   if (!snap.exists()) return notice('ไม่พบเกมนี้', 'ลองสแกนคิวอาร์ใหม่ หรือถามครู');
   const g = snap.data();
-      LIVE = { code, cid: g.cid, game: null, sid: null, name: '', score: 0,
-           qi: -1, answered: false, input: '', result: null, timer: null, unsub: [], started: false, pendingStart: false };
+  LIVE = { code, cid: g.cid, game: null, sid: null, name: '', score: 0,
+           qi: -1, phase: 'lobby', correctN: 0, qStart: 0, input: '',
+           timer: null, tmr: null, started: false };
   $('#join-cls').textContent = `ห้อง ${g.className} · ระดับ ${g.level}`;
   show('s-join');
   renderLivePick();
@@ -1998,7 +1971,7 @@ $('#live-pick').addEventListener('click', e => {
   const id = e.target.closest('[data-live-pick]')?.dataset.livePick;
   if (id) joinLiveAs(id);
 });
-  
+
 async function joinLiveAs(sid) {
   const me = S.students.find(x => x.id === sid);
   LIVE.sid = me.id; LIVE.name = me.name;
@@ -2006,60 +1979,12 @@ async function joinLiveAs(sid) {
   const ex = await getDoc(pref);
   if (ex.exists()) LIVE.score = ex.data().score || 0;
   else await setDoc(pref, { sid: me.id, name: me.name, no: me.no, score: 0 });
-    $('#howto-level').textContent = RULES[LIVE.level] || '';
+  $('#howto-level').textContent = RULES[LIVE.level] || '';
   show('s-howto');
   $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม';
   $('#btn-howto-go').disabled = true;
-    if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
-}
-
-function showLive(view, text = '') {
-  if (view !== 'play') clearInterval(LIVE?.timer);
-  $('#live-play').classList.toggle('hidden', view !== 'play');
-  $('#live-info').classList.toggle('hidden', view === 'play');
-  $('#live-info').innerHTML = esc(text).replace(/\n/g, '<br>');
-}
-
-function startLiveTimer() {
-  clearInterval(LIVE.timer);
-  const tick = () => {
-    const g = LIVE?.game; if (!g) return;
-    const left = Math.max(0, Math.ceil((g.qStartedAt + g.limit * 1000 - Date.now()) / 1000));
-    $('#g-clock').classList.remove('hidden');
-    $('#g-clock').textContent = '⏱ ' + left;
-  };
-  tick();
-  LIVE.timer = setInterval(tick, 200);
-}
-
-function renderLiveQuestion(g, q) {
-  const L = LIVE;
-  show('s-game');
-  $('#g-level').textContent = '⭐'.repeat(g.level) + ' ' + LEVELS[g.level].label;
-  $('#g-score').textContent = '🪙 ' + fmt(L.score);
-  $('#g-round').textContent = `ข้อ ${g.qIndex + 1}/${g.questions.length}`;
-  $('#g-combo').style.visibility = 'hidden';
-  $('#cust-face').textContent = q.cust.face;
-  $('#cust-name').textContent = q.cust.name;
-  $('#order').innerHTML = q.items.map(m =>
-    `<div class="dish">${dishIcon(m)}<span class="dish-name">${esc(m.name)}</span><span class="price-tag">${m.price} ฿</span></div>`
-  ).join('');
-  if (q.mode === 'change') showBill(q.bill);
-  else $('#bill-area').classList.add('hidden');
-  $('#display').textContent = L.input === '' ? '—' : fmt(L.input) + ' ฿';
-
-  if (g.status === 'reveal') {
-    clearInterval(L.timer);
-    $('#g-clock').classList.add('hidden');
-    $('#prompt').textContent = !L.answered ? `⏰ หมดเวลา เฉลย ${q.answer} ฿`
-      : L.result.correct ? `✅ ถูก! +${L.result.pts} คะแนน`
-      : `❌ ยังไม่ถูก เฉลย ${q.answer} ฿`;
-    return;
-  }
-  startLiveTimer();
-  if (L.answered) { $('#prompt').textContent = '📨 ส่งคำตอบแล้ว รอเฉลย...'; return; }
-  $('#prompt').textContent = q.mode === 'change'
-    ? 'ลูกค้าจ่ายมาแล้ว ทอนเท่าไร?' : 'ลูกค้าต้องจ่ายทั้งหมดกี่บาท?';
+  if (!LIVE.unsub) LIVE.unsub = [];
+  if (!LIVE.unsub.length) LIVE.unsub.push(onSnapshot(liveRef(LIVE.code), s => { LIVE.game = s.data(); renderLiveStudent(); }));
 }
 
 async function runCountdown(waitUntil) {
@@ -2077,66 +2002,148 @@ async function runCountdown(waitUntil) {
   el.classList.add('hidden');
 }
 
-function renderLiveStudent() {
-  const L = LIVE, g = L?.game; if (!g) return;
-  $('#live-me').textContent = `${L.name} · ⭐ ${fmt(L.score)}`;
-  if (g.status === 'lobby') {
-    $('#howto-level').textContent = RULES[g.level] + '\n\n👋 ' + L.name;
-    if ($('#s-howto').classList.contains('hidden')) show('s-howto');
-    $('#btn-howto-go').disabled = true;
-    $('#btn-howto-go').textContent = '⏳ รอครูกดเริ่มเกม...';
-    return;
-  }
-    if (g.status === 'done') {
-    clearInterval(L.timer);
-    $('#g-clock').classList.add('hidden');
-    show('s-game');
-    $('#order').innerHTML = '';
-    $('#bill-area').classList.add('hidden');
-    $('#display').textContent = '—';
-    $('#cust-face').textContent = '🏁';
-    $('#cust-name').textContent = L.name;
-    $('#prompt').textContent = `จบเกม! คุณได้ ${fmt(L.score)} คะแนน`;
-    return;
-  }
-    if (g.status === 'question' && g.qIndex !== L.countedQ) {
-    L.countedQ = g.qIndex;
-    L.pendingStart = true;
-    runCountdown(g.countdownAt).then(() => { L.pendingStart = false; renderLiveStudent(); });
-    return;
-  }
-  if (L.pendingStart) return;
-  if (g.qIndex !== L.qi) { L.qi = g.qIndex; L.answered = false; L.input = ''; L.result = null; }
-  renderLiveQuestion(g, g.questions[g.qIndex]);
+function startLiveClock() {
+  const L = LIVE;
+  clearInterval(L.timer);
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((L.qStart + L.game.limit * 1000 - Date.now()) / 1000));
+    $('#g-clock').classList.remove('hidden');
+    $('#g-clock').textContent = '⏱ ' + left;
+  };
+  tick();
+  L.timer = setInterval(tick, 200);
+}
+
+function beginQuestion() {
+  const L = LIVE, g = L?.game;
+  if (!g || L.phase === 'done' || L.phase === 'ranked') return;
+  if (L.qi + 1 >= g.questions.length) return finishGame();
+  L.qi++;
+  L.phase = 'q';
+  L.input = '';
+  L.qStart = Date.now();
+  const q = g.questions[L.qi];
+  show('s-game');
+  $('#g-level').textContent = '⭐'.repeat(g.level) + ' ' + LEVELS[g.level].label;
+  $('#g-score').textContent = '🪙 ' + fmt(L.score);
+  $('#g-round').textContent = `ข้อ ${L.qi + 1}/${g.questions.length}`;
+  $('#g-combo').style.visibility = 'hidden';
+  $('#cust-face').textContent = q.cust.face;
+  $('#cust-name').textContent = q.cust.name;
+  $('#order').innerHTML = q.items.map(m =>
+    `<div class="dish">${dishIcon(m)}<span class="dish-name">${esc(m.name)}</span><span class="price-tag">${m.price} ฿</span></div>`
+  ).join('');
+  if (q.mode === 'change') showBill(q.bill);
+  else $('#bill-area').classList.add('hidden');
+  $('#display').textContent = '—';
+  $('#prompt').textContent = q.mode === 'change'
+    ? 'ลูกค้าจ่ายมาแล้ว ทอนเท่าไร?' : 'ลูกค้าต้องจ่ายทั้งหมดกี่บาท?';
+  clearTimeout(L.tmr);
+  L.tmr = setTimeout(() => endQuestion(false, null, 0, g.limit * 1000), g.limit * 1000);
+  startLiveClock();
+}
+
+function endQuestion(correct, val, pts, ms) {
+  const L = LIVE, g = L?.game;
+  if (!g || L.phase !== 'q') return;
+  clearTimeout(L.tmr);
+  clearInterval(L.timer);
+  L.phase = 'reveal';
+  if (correct) L.correctN++;
+  L.score += pts;
+  const q = g.questions[L.qi];
+  $('#g-clock').classList.add('hidden');
+  $('#g-score').textContent = '🪙 ' + fmt(L.score);
+  $('#display').textContent = q.answer + ' ฿';
+  $('#prompt').textContent = correct ? `✅ ถูก! +${pts} คะแนน` : `❌ เฉลย ${q.answer} ฿`;
+  correct ? SFX.ok() : SFX.bad();
+  setDoc(doc(db, 'LiveGames', L.code, 'answers', `${L.sid}_${L.qi}`),
+    { sid: L.sid, qi: L.qi, value: val, correct, ms, pts }).catch(console.error);
+  setDoc(doc(db, 'LiveGames', L.code, 'players', L.sid),
+    { score: L.score, correct: L.correctN, qi: L.qi + 1 }, { merge: true }).catch(console.error);
+  setTimeout(beginQuestion, 2000);
 }
 
 function liveKey(k) {
-  const L = LIVE; if (!L?.game || L.answered || L.game.status !== 'question') return;
+  const L = LIVE;
+  if (!L?.game || L.phase !== 'q') return;
   if (/^\d$/.test(k)) { if (L.input.length < 6) L.input += k; }
   else if (k === 'back') L.input = L.input.slice(0, -1);
   else if (k === 'ok') return liveSubmit();
   $('#display').textContent = L.input === '' ? '—' : fmt(L.input) + ' ฿';
 }
 
-async function liveSubmit() {
+function liveSubmit() {
   const L = LIVE, g = L.game;
-  if (!g || L.answered || L.input === '' || g.status !== 'question') return;
-  L.answered = true;
-  const val = Number(L.input), q = g.questions[g.qIndex];
+  if (!g || L.phase !== 'q' || L.input === '') return;
+  const q = g.questions[L.qi], val = Number(L.input);
+  const ms = Date.now() - L.qStart;
   const correct = val === q.answer;
-  const ms = Math.max(0, Date.now() - g.qStartedAt);
   const pts = correct ? Math.round(1000 - 500 * Math.min(1, ms / (g.limit * 1000))) : 0;
-  L.score += pts;
-  L.result = { correct, pts };
-  renderLiveStudent();
-  await setDoc(doc(db, 'LiveGames', L.code, 'answers', `${L.sid}_${g.qIndex}`),
-    { sid: L.sid, qi: g.qIndex, value: val, correct, ms, pts });
-  await setDoc(doc(db, 'LiveGames', L.code, 'players', L.sid), { score: L.score }, { merge: true });
+  endQuestion(correct, val, pts, ms);
 }
-  
+
+async function finishGame() {
+  const L = LIVE, g = L.game;
+  if (L.phase === 'done' || L.phase === 'ranked') return;
+  L.phase = 'done';
+  clearInterval(L.timer);
+  clearTimeout(L.tmr);
+  $('#g-clock').classList.add('hidden');
+  setDoc(doc(db, 'LiveGames', L.code, 'players', L.sid),
+    { done: true, score: L.score, correct: L.correctN }, { merge: true }).catch(console.error);
+  const acc = L.correctN / g.questions.length;
+  const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
+  show('s-game');
+  $('#cust-face').textContent = '🏁';
+  $('#cust-name').textContent = L.name;
+  $('#order').innerHTML = '';
+  $('#bill-area').classList.add('hidden');
+  $('#display').textContent = '—';
+  $('#prompt').textContent = 'จบเกมแล้ว!';
+  confetti();
+  SFX.win();
+  showFeedback(true, '⭐'.repeat(stars) + '☆'.repeat(3 - stars),
+    `ตอบถูก ${L.correctN}/${g.questions.length} ข้อ · ${fmt(L.score)} คะแนน`);
+  $('#fb-next').textContent = 'ต่อไป ➜';
+}
+
+async function showLiveRank() {
+  const L = LIVE;
+  const snap = await getDocs(collection(db, 'LiveGames', L.code, 'players'));
+  const rows = snap.docs.map(d => d.data()).sort((a, b) => b.score - a.score || a.no - b.no);
+  const rank = rows.findIndex(r => r.sid === L.sid) + 1;
+  $('#fb-icon').textContent = '🏆';
+  $('#fb-title').textContent = 'อันดับตอนนี้';
+  $('#fb-body').innerHTML = `<ol class="text-left space-y-1 list-decimal list-inside">${
+    rows.slice(0, 10).map(r => `<li class="${r.sid === L.sid ? 'font-extrabold' : ''}">${esc(r.name)} — ${fmt(r.score)}</li>`).join('')
+  }</ol><p class="mt-2">คุณอยู่อันดับ ${rank}</p>`;
+  $('#fb-next').textContent = '👋 กลับหน้าแรก';
+  $('#feedback').classList.remove('hidden');
+}
+
+function renderLiveStudent() {
+  const L = LIVE, g = L?.game;
+  if (!g) return;
+  if (g.status === 'lobby') {
+    if (!L.started) {
+      $('#howto-level').textContent = RULES[g.level] + '\n\n👋 ' + L.name;
+      if ($('#s-howto').classList.contains('hidden')) show('s-howto');
+    }
+    return;
+  }
+  if (!L.started) {
+    if (g.status !== 'question') return;
+    L.started = true;
+    runCountdown(g.countdownAt).then(beginQuestion);
+    return;
+  }
+  if (g.status === 'done' && L.phase !== 'done' && L.phase !== 'ranked') finishGame();
+}
+
 $('#live-exit').addEventListener('click', () => location.href = location.pathname);
 $('#live-exit2').addEventListener('click', () => location.href = location.pathname);
-  
+
 startSnow();
 show('s-splash');
 
@@ -2144,11 +2151,10 @@ show('s-splash');
 const LIVE_CODE = new URLSearchParams(location.search).get('game');
 (async function init() {
   await dataReady;
-  if (LIVE_CODE && db) {
-    LIVE_PENDING = LIVE_CODE;   // จำรหัสไว้ก่อน ยังไม่เข้าเกม
-  }
+  if (LIVE_CODE && db) LIVE_PENDING = LIVE_CODE;
   show('s-splash');
 })();
+</script>
 </script>
 </body>
 </html>
